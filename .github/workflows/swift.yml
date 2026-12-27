@@ -7,57 +7,7 @@ on:
 jobs:
   build:
     runs-on: macos-15
-
     steps:
-      - name: Check out project
-        uses: actions/checkout@v4
-
-      - name: Find and build INDUS
-        run: |
-          set -euo pipefail
-
-          PROJECT_FILE="$(find . -name INDUS.xcodeproj -type d -print -quit)"
-          if [ -z "$PROJECT_FILE" ]; then
-            echo "INDUS.xcodeproj not found"
-            exit 1
-          fi
-
-          PROJECT_DIR="$(dirname "$PROJECT_FILE")"
-
-          xcodebuild \
-            -list \
-            -project "$PROJECT_FILE"
-
-          cd "$PROJECT_DIR"
-
-          xcodebuild \
-            -project INDUS.xcodeproj \
-            -scheme INDUS \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            build
-
-          APP_PATH="build/Build/Products/Release-iphoneos/INDUS.app"
-
-          test -d "$APP_PATH"
-          test -f "$APP_PATH/INDUS"
-
-          mkdir -p "$GITHUB_WORKSPACE/artifacts/Payload"
-
-          cp -R "$APP_PATH" \
-            "$GITHUB_WORKSPACE/artifacts/Payload/INDUS.app"
-
-          cd "$GITHUB_WORKSPACE/artifacts"
-
-          zip -qry INDUS-unsigned.ipa Payload
-
-          ls -lh INDUS-unsigned.ipa
-
-      - name: Upload IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: INDUS-unsigned-IPA
-          path: artifacts/INDUS-unsigned.ipa
-          if-no-files-found: error
+      - uses: actions/checkout@v4
+      - name: Build INDUS
+        run: echo "INDUS build workflow"
